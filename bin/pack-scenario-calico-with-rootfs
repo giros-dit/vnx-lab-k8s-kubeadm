@@ -1,26 +1,25 @@
 #!/bin/bash
 
-# Move to the directory where this script is
+SCENARIO=k8s_lab-calico.xml
+VERS='02'
+
+# Move to the upper directory where this script is
 cdir=$( dirname $0 )
-cd $cdir
+cd $cdir/..
 
-SCENARIO=$( cat pack-scenario-calico | grep '^SCENARIO' | sed -e 's/^SCENARIO=//') 
-VERS=$( cat ../bin/pack-scenario-calico | grep '^VERS' | sed -e 's/^VERS=//' -e "s/['\"]//g" ) 
-echo $SCENARIO
-echo $VERS
+# Chapuza temporal para evitar que se copien los tres rootfs
+# habria que añadir a vnx una opcion --pack-exclude-rootfs
+#mv filesystems/rootfs_ubuntu64-k8s-weave-master .
+sudo vnx \
+    --pack $SCENARIO \
+    --pack-version $VERS \
+    --pack-add-files \
+        README.md \
+        bin img shared \
+        filesystems/rootfs_ubuntu64-k8s-calico-master \
+        filesystems/vnx_rootfs_kvm_ubuntu-24.04-k8s-calico-master.qcow2 \
+        filesystems/rootfs_ubuntu64-k8s-worker \
+        filesystems/vnx_rootfs_kvm_ubuntu-24.04-k8s-worker.qcow2 \
+    $1 $2 $3
 
-if [ -e ../${SCENARIO::-4}-v${VERS}.tgz ]; then
-    mv -v ../${SCENARIO::-4}-v${VERS}.tgz ../${SCENARIO::-4}-v${VERS}.tgz.orig 
-fi
-
-if [ -e ../${SCENARIO::-4}-v${VERS}-with-rootfs.tgz ]; then
-    mv -v ../${SCENARIO::-4}-v${VERS}-with-rootfs.tgz ../${SCENARIO::-4}-v${VERS}-with-rootfs.tgz.old
-fi
-
-./pack-scenario-calico --include-rootfs
-
-mv ../${SCENARIO::-4}-v${VERS}.tgz ../${SCENARIO::-4}-v${VERS}-with-rootfs.tgz
-
-if [ -e ../${SCENARIO::-4}-v${VERS}.tgz.orig ]; then
-    mv ../${SCENARIO::-4}-v${VERS}.tgz.orig ../${SCENARIO::-4}-v${VERS}.tgz 
-fi
+#mv rootfs_ubuntu64-k8s-weave-master filesystems

@@ -1,0 +1,148 @@
+
+** Creacion imagen master node:
+
+Con Calico:
+
+- Copiar el rootfs base de Ubuntu 24.04 y arrancar una máquina virtual:
+cd filesystem
+cp /usr/share/vnx/filesystems/vnx_rootfs_kvm_ubuntu-24.04.qcow2 vnx_rootfs_kvm_ubuntu-24.04-k8s-calico-master.qcow2
+sudo vnx --modify-rootfs vnx_rootfs_kvm_ubuntu-24.04-k8s-calico-master.qcow2 --arch x86_64 --mem 4G --vcpu 6
+# Ctrl-c para salir del comando anterior (no funciona bien, pero crea la mv)
+
+- Acceder a la maquina por consola:
+virsh console XX
+hostname k8s-master
+sed -i -e 's/"1"/"0"/g' /etc/apt/apt.conf.d/20auto-upgrades
+# Editar /etc/ssh/sshd_config para permitir login de root
+sed -i 's/.*PermitRootLogin.*/PermitRootLogin yes/' /etc/ssh/sshd_config
+systemctl restart ssh
+mkdir k8s
+ip address add 10.10.10.10/24 dev ens3
+dhclient
+ip addr    # Apuntar dirección 192.168.122.X
+# Comprobar que la dirección 10.10.10.10 aparece configurada. Si no, repetir los tres últimos comandos.
+
+- Desde otro terminal:
+X=...
+ssh-copy-id root@192.168.122.$X
+scp ../conf/k8s/metallb/config-pool.yaml ../conf/k8s/metallb/config-l2adv.yaml root@192.168.122.$X:k8s
+./create_rootfs-k8s-calico-master -p 192.168.122.$X
+# Despues del paso 6 esperar y comprobar que todo se ha arrancado correctamente antes de seguir
+
+- Desde la consola:
+sed -i '/swap/d' /usr/local/bin/vnx_halt  # To avoid activating swap again
+vnx_halt
+y
+k8s-master node installed
+
+- Parar la maquina virtual con:
+virsh shutdown XX
+
+- Reducir tamaño de la imagen:
+mv vnx_rootfs_kvm_ubuntu-24.04-k8s-calico-master.qcow2 vnx_rootfs_kvm_ubuntu-24.04-k8s-calico-master.qcow2.bak
+sudo virt-sparsify vnx_rootfs_kvm_ubuntu-24.04-k8s-calico-master.qcow2.bak vnx_rootfs_kvm_ubuntu-24.04-k8s-calico-master.qcow2
+rm vnx_rootfs_kvm_ubuntu-24.04-k8s-calico-master.qcow2.bak
+
+- Alternativamente se puede reducir el tamaño de la imagen rellenando a ceros desde dentro de la MV:
+dd if=/dev/zero of=/mytempfile
+rm /mytempfile
+Y desues:
+mv vnx_rootfs_kvm_ubuntu-24.04-k8s-calico-master.qcow2 vnx_rootfs_kvm_ubuntu-24.04-k8s-calico-master.qcow2.bak
+qemu-img convert -O qcow2 vnx_rootfs_kvm_ubuntu-24.04-k8s-calico-master.qcow2.bak vnx_rootfs_kvm_ubuntu-24.04-k8s-calico-master.qcow2
+rm vnx_rootfs_kvm_ubuntu-24.04-k8s-calico-master.qcow2.bak
+
+
+Con Weave:
+
+- Copiar el rootfs base de Ubuntu 24.04 y arrancar una máquina virtual:
+cd filesystem
+cp /usr/share/vnx/filesystems/vnx_rootfs_kvm_ubuntu-24.04.qcow2 vnx_rootfs_kvm_ubuntu-24.04-k8s-weave-master.qcow2
+sudo vnx --modify-rootfs vnx_rootfs_kvm_ubuntu-24.04-k8s-weave-master.qcow2 --arch x86_64 --mem 4G --vcpu 6
+# Ctrl-c para salir del comando anterior (no funciona bien, pero crea la mv)
+
+- Acceder a la maquina por consola:
+virsh console XX
+hostname k8s-master
+sed -i -e 's/"1"/"0"/g' /etc/apt/apt.conf.d/20auto-upgrades
+# Editar /etc/ssh/sshd_config para permitir login de root
+sed -i 's/.*PermitRootLogin.*/PermitRootLogin yes/' /etc/ssh/sshd_config
+systemctl restart ssh
+mkdir k8s
+ip address add 10.10.10.10/24 dev ens3
+dhclient
+ip addr    # Apuntar dirección 192.168.122.X
+
+- Desde otro terminal:
+X=...
+ssh-copy-id root@192.168.122.$X
+scp ../conf/k8s/metallb/config-pool.yaml ../conf/k8s/metallb/config-l2adv.yaml root@192.168.122.$X:k8s
+./create_rootfs-k8s-weave-master -p 192.168.122.$X
+# Despues del paso 6 esperar y comprobar que todo se ha arrancado correctamente antes de seguir
+
+- Desde la consola:
+sed -i '/swap/d' /usr/local/bin/vnx_halt  # To avoid activating swap again
+vnx_halt
+y
+k8s-master node with waive installed
+
+- Parar la maquina virtual con:
+virsh shutdown XX
+
+- Reducir tamaño de la imagen:
+mv vnx_rootfs_kvm_ubuntu-24.04-k8s-weave-master.qcow2 vnx_rootfs_kvm_ubuntu-24.04-k8s-weave-master.qcow2.bak
+sudo virt-sparsify vnx_rootfs_kvm_ubuntu-24.04-k8s-weave-master.qcow2.bak vnx_rootfs_kvm_ubuntu-24.04-k8s-weave-master.qcow2
+rm vnx_rootfs_kvm_ubuntu-24.04-k8s-weave-master.qcow2.bak
+
+Con Flannel:
+
+- Copiar el rootfs base de Ubuntu 24.04 y arrancar una máquina virtual:
+cd filesystem
+cp /usr/share/vnx/filesystems/vnx_rootfs_kvm_ubuntu-24.04.qcow2 vnx_rootfs_kvm_ubuntu-24.04-k8s-flannel-master.qcow2
+sudo vnx --modify-rootfs vnx_rootfs_kvm_ubuntu-24.04-k8s-flannel-master.qcow2 --arch x86_64 --mem 4G --vcpu 6
+# Ctrl-c para salir del comando anterior (no funciona bien, pero crea la mv)
+
+
+** Creacion imagen Workers:
+
+- Copiar el rootfs base de Ubuntu 24.04 y arrancar una máquina virtual:
+cd filesystem
+cp /usr/share/vnx/filesystems/vnx_rootfs_kvm_ubuntu-24.04.qcow2 vnx_rootfs_kvm_ubuntu-24.04-k8s-worker.qcow2
+sudo vnx --modify-rootfs vnx_rootfs_kvm_ubuntu-24.04-k8s-worker.qcow2 --arch x86_64 --mem 4G --vcpu 6
+# Ctrl-c para salir del comando anterior (no funciona bien, pero crea la mv)
+
+- Acceder a la maquina por consola:
+virsh console XX
+sed -i -e 's/"1"/"0"/g' /etc/apt/apt.conf.d/20auto-upgrades
+# Editar /etc/ssh/sshd_config para permitir login de root
+sed -i 's/.*PermitRootLogin.*/PermitRootLogin yes/' /etc/ssh/sshd_config
+systemctl restart ssh
+dhclient
+ip addr    # Apuntar dirección 192.168.122.X
+
+- Desde otro terminal:
+X=...
+ssh-copy-id root@192.168.122.$X
+./create_rootfs-k8s-worker -p 192.168.122.$X
+# Despues del paso 6 esperar y comprobar que todo se ha arrancado correctamente antes de seguir
+
+- Desde la consola:
+sed -i '/swap/d' /usr/local/bin/vnx_halt  # To avoid activating swap again
+vnx_halt
+y
+k8s-worker node installed
+
+- Parar la maquina virtual con:
+virsh shutdown XX
+
+- Reducir tamaño de la imagen:
+mv vnx_rootfs_kvm_ubuntu-24.04-k8s-worker.qcow2 vnx_rootfs_kvm_ubuntu-24.04-k8s-worker.qcow2.bak
+sudo virt-sparsify vnx_rootfs_kvm_ubuntu-24.04-k8s-worker.qcow2.bak vnx_rootfs_kvm_ubuntu-24.04-k8s-worker.qcow2
+rm vnx_rootfs_kvm_ubuntu-24.04-k8s-worker.qcow2.bak
+
+
+Enlaces:
+
+ln -s vnx_rootfs_kvm_ubuntu-24.04-k8s-worker.qcow2 rootfs_ubuntu64-k8s-worker
+ln -s vnx_rootfs_kvm_ubuntu-24.04-k8s-calico-master.qcow2 rootfs_ubuntu64-k8s-master
+
+ 

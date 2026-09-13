@@ -63,10 +63,10 @@ SPAIN
     <exec seq="on_boot" type="verbatim">
         cat /root/hosts >> /etc/hosts;
         rm /root/hosts;
-        ssh-keyscan -t rsa k8s-worker1 >> /root/.ssh/known_hosts
-        ssh-keyscan -t rsa k8s-worker2 >> /root/.ssh/known_hosts
     </exec>
     <exec seq="start-all" type="verbatim">
+        ssh-keyscan -t rsa k8s-worker1 >> /root/.ssh/known_hosts
+        ssh-keyscan -t rsa k8s-worker2 >> /root/.ssh/known_hosts
         JOINCMD=$( kubeadm token create --print-join-command )
         echo $JOINCMD
         echo "Adding worker1..."
@@ -74,7 +74,7 @@ SPAIN
         echo "Adding worker2..."
         ssh root@k8s-worker2 "$JOINCMD"
         kubectl apply -f k8s/config-pool.yaml
-	kubectl apply -f k8s/config-l2adv.yaml
+        kubectl apply -f k8s/config-l2adv.yaml
     </exec>
   </vm>
 
