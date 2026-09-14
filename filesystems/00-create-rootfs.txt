@@ -30,6 +30,7 @@ scp ../conf/k8s/metallb/config-pool.yaml ../conf/k8s/metallb/config-l2adv.yaml r
 # Despues del paso 6 esperar y comprobar que todo se ha arrancado correctamente antes de seguir
 
 - Desde la consola:
+systemctl disable kubelet
 sed -i '/swap/d' /usr/local/bin/vnx_halt  # To avoid activating swap again
 vnx_halt
 y
@@ -80,6 +81,7 @@ scp ../conf/k8s/metallb/config-pool.yaml ../conf/k8s/metallb/config-l2adv.yaml r
 # Despues del paso 6 esperar y comprobar que todo se ha arrancado correctamente antes de seguir
 
 - Desde la consola:
+systemctl disable kubelet
 sed -i '/swap/d' /usr/local/bin/vnx_halt  # To avoid activating swap again
 vnx_halt
 y
@@ -104,6 +106,8 @@ sudo vnx --modify-rootfs vnx_rootfs_kvm_ubuntu-24.04-k8s-flannel-master.qcow2 --
 
 ** Creacion imagen Workers:
 
+Nota: esta imagen no se utiliza. Para los workers se utiliza la misma imagen que para el master. Aunque incluye paquetes e imagenes que no son necesarias en los workers, se ahorra espacio al utilizar una única imagen.
+
 - Copiar el rootfs base de Ubuntu 24.04 y arrancar una máquina virtual:
 cd filesystem
 cp /usr/share/vnx/filesystems/vnx_rootfs_kvm_ubuntu-24.04.qcow2 vnx_rootfs_kvm_ubuntu-24.04-k8s-worker.qcow2
@@ -126,6 +130,7 @@ ssh-copy-id root@192.168.122.$X
 # Despues del paso 6 esperar y comprobar que todo se ha arrancado correctamente antes de seguir
 
 - Desde la consola:
+systemctl disable kubelet
 sed -i '/swap/d' /usr/local/bin/vnx_halt  # To avoid activating swap again
 vnx_halt
 y
@@ -142,7 +147,9 @@ rm vnx_rootfs_kvm_ubuntu-24.04-k8s-worker.qcow2.bak
 
 Enlaces:
 
-ln -s vnx_rootfs_kvm_ubuntu-24.04-k8s-worker.qcow2 rootfs_ubuntu64-k8s-worker
-ln -s vnx_rootfs_kvm_ubuntu-24.04-k8s-calico-master.qcow2 rootfs_ubuntu64-k8s-master
+ln -s vnx_rootfs_kvm_ubuntu-24.04-k8s-calico.qcow2 rootfs_ubuntu-k8s-calico
+ln -s vnx_rootfs_kvm_ubuntu-24.04-k8s-flannel.qcow2 rootfs_ubuntu-k8s-flannel
+ln -s vnx_rootfs_kvm_ubuntu-24.04-k8s-weave.qcow2 rootfs_ubuntu-k8s-weave
+ln -s vnx_rootfs_kvm_ubuntu-24.04-k8s-worker.qcow2 rootfs_ubuntu-k8s-worker
 
  

@@ -43,8 +43,7 @@ SPAIN
 
   <vm name="k8s-master" type="libvirt" subtype="kvm" os="linux" exec_mode="sdisk" arch="x86_64" vcpu="2">
     <mem>3G</mem>
-    <!--filesystem type="cow">/usr/share/vnx/filesystems/vnx_rootfs_kvm_ubuntu64-22.04-v025.qcow2</filesystem-->
-    <filesystem type="cow">filesystems/rootfs_ubuntu64-k8s-weave-master</filesystem>
+    <filesystem type="cow">filesystems/rootfs_ubuntu-k8s-weave</filesystem>
     <shareddir root="/shared">shared</shareddir>
     <forwarding type="ip" />
     <if id="1" net="k8s_LAN">
@@ -65,6 +64,9 @@ SPAIN
         rm /root/hosts;
     </exec>
     <exec seq="start-all" type="verbatim">
+        systemctl enable kubelet
+        systemctl start kubelet
+
         ssh-keyscan -t rsa k8s-worker1 >> /root/.ssh/known_hosts
         ssh-keyscan -t rsa k8s-worker2 >> /root/.ssh/known_hosts
         JOINCMD=$( kubeadm token create --print-join-command )
@@ -80,8 +82,7 @@ SPAIN
 
   <vm name="k8s-worker1" type="libvirt" subtype="kvm" os="linux" exec_mode="sdisk" arch="x86_64" vcpu="1">
     <mem>3G</mem>
-    <!--filesystem type="cow">/usr/share/vnx/filesystems/vnx_rootfs_kvm_ubuntu64-22.04-v025.qcow2</filesystem-->
-    <filesystem type="cow">filesystems/rootfs_ubuntu64-k8s-worker</filesystem>
+    <filesystem type="cow">filesystems/rootfs_ubuntu-k8s-weave</filesystem>
     <shareddir root="/shared">shared</shareddir>
     <forwarding type="ip" />
     <if id="1" net="k8s_LAN">
@@ -92,12 +93,16 @@ SPAIN
     </if>
     <route type="ipv4" gw="10.10.10.1">10.10.20.0/24</route>
     <filetree seq="on_boot" root="/tmp/">conf/ssh/id_rsa.pub</filetree>
+    <exec seq="on_boot" type="verbatim">
+        rm -rf /etc/kubernetes/*
+        rm -rf /var/lib/kubelet/*
+        echo "KUBELET_EXTRA_ARGS=--node-ip=10.10.10.11" &gt; /etc/default/kubelet
+    </exec>
   </vm>
 
   <vm name="k8s-worker2" type="libvirt" subtype="kvm" os="linux" exec_mode="sdisk" arch="x86_64" vcpu="1">
     <mem>3G</mem>
-    <!--filesystem type="cow">/usr/share/vnx/filesystems/vnx_rootfs_kvm_ubuntu64-22.04-v025.qcow2</filesystem-->
-    <filesystem type="cow">filesystems/rootfs_ubuntu64-k8s-worker</filesystem>
+    <filesystem type="cow">filesystems/rootfs_ubuntu-k8s-weave</filesystem>
     <shareddir root="/shared">shared</shareddir>
     <forwarding type="ip" />
     <if id="1" net="k8s_LAN">
@@ -108,6 +113,11 @@ SPAIN
     </if>
     <route type="ipv4" gw="10.10.10.1">10.10.20.0/24</route>
     <filetree seq="on_boot" root="/tmp/">conf/ssh/id_rsa.pub</filetree>
+    <exec seq="on_boot" type="verbatim">
+        rm -rf /etc/kubernetes/*
+        rm -rf /var/lib/kubelet/*
+        echo "KUBELET_EXTRA_ARGS=--node-ip=10.10.10.12" &gt; /etc/default/kubelet
+    </exec>
   </vm>
 
   <vm name="r1" type="lxc" arch="x86_64">

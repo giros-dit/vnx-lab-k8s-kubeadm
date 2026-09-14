@@ -16,10 +16,8 @@ sudo vnx \
     --pack-add-files \
         README.md \
         bin img shared \
-        filesystems/rootfs_ubuntu64-k8s-flannel-master \
-        filesystems/vnx_rootfs_kvm_ubuntu-24.04-k8s-flannel-master.qcow2 \
-        filesystems/rootfs_ubuntu64-k8s-worker \
-        filesystems/vnx_rootfs_kvm_ubuntu-24.04-k8s-worker.qcow2 \
+        filesystems/rootfs_ubuntu-k8s-flannel \
+        filesystems/vnx_rootfs_kvm_ubuntu-24.04-k8s-flannel.qcow2 \
     $1 $2 $3
 
 #mv rootfs_ubuntu64-k8s-weave-master filesystems
